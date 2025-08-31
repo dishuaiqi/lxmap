@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>利辛服务部与养户地图（高德版）</title>
+    <style>
+        html, body, #map {
+            margin: 0;
+            height: 100%;
+            width: 100%;
+        }
+        .info-window {
+            font-size: 14px;
+        }
+    </style>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=c56bc5e3090bcc876474dbe8748d151a"></script>
+</head>
+<body>
+
+<div id="map"></div>
+<div id="legend" style="
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  z-index: 999;">
+  <div style="margin-bottom: 5px;"><strong>图例：</strong></div>
+  <div style="display: flex; align-items: center; margin-bottom: 4px;">
+    <div style="width:12px;height:12px;background:black;border-radius:50%;margin-right:6px;"></div>
+    等级 A（优质养户）
+  </div>
+  <div style="display: flex; align-items: center; margin-bottom: 4px;">
+    <div style="width:12px;height:12px;background:black;margin-right:6px;"></div>
+    等级 B（中等养户）
+  </div>
+  <div style="display: flex; align-items: center; margin-bottom: 4px;">
+    <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid black; margin-right:6px;"></div>
+    等级 C（基础/风险养户）
+  </div>
+  <div style="display: flex; align-items: center; margin-bottom: 4px;">
+    <div style="width: 12px; height: 12px; border: 2px dashed orange; border-radius: 50%; background: #fef3cd; margin-right: 6px;"></div>
+    等级 D（待定）
+  </div>
+  <div style="display: flex; align-items: center;">
+    <div style="width:12px;height:12px;border:2px solid black;border-radius:50%;background:transparent;margin-right:6px;"></div>
+    空栏养户（无存栏）
+  </div>
+</div>
+
+<script>
+    var map = new AMap.Map('map', {
+        center: [116.5, 32.9],
+        zoom: 8
+    });
+
+    var colors = {
+        "六安南支部": "red",
+        "六安北支部": "black",
+        "利辛支部": "blue",
+        "颍上支部": "green",
+        "阜阳支部": "purple"
+    };
+
+    var serviceCenters = {
+        "六安南支部": { lat: 31.476675, lng: 116.876573 },
+        "六安北支部": { lat: 31.893612, lng: 116.562518 },
+        "利辛支部": { lat: 33.164529, lng: 116.172394 },
+        "阜阳支部": { lat: 33.167251, lng: 115.705019 },
+        "颍上支部": { lat: 32.767838, lng: 115.979728 },
+    };
+
+    // 添加服务部标记
+    for (var name in serviceCenters) {
+        var center = serviceCenters[name];
+        new AMap.Marker({
+            position: [center.lng, center.lat],
+            map: map,
+            content: '<div style="color:' + (colors[name] || 'black') + ';font-size: 20px;">★</div>',
+            offset: new AMap.Pixel(-10, -10)
+        });
+    }
+
+    // 示例养户数据
+
+    // 农户数据（只展示部分用于示例，建议你插入完整数据）
+    //  JSON 数据
+    var farmersData =[
+    {
+        "serviceCenter": "颍上支部",
+        "technician": "潘福国",
+        "farmer": "胡金芹",
+        "stock": 2000,
+        "lng": 116.1064,
+        "lat": 32.744387,
+        "level": "C"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "潘福国",
+        "farmer": "王修田",
+        "stock": 3000,
+        "lng": 115.730699,
+        "lat": 33.657626,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "侯玉壮",
+        "farmer": "张宾",
+        "stock": 2200,
+        "lng": 115.686043,
+        "lat": 33.098656,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "侯玉壮",
+        "farmer": "方梦婷",
+        "stock": 4300,
+        "lng": 115.676126,
+        "lat": 33.47719,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "侯玉壮",
+        "farmer": "刘保",
+        "stock": 1800,
+        "lng": 115.774187,
+        "lat": 33.135022,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "侯玉壮",
+        "farmer": "孙信",
+        "stock": 3000,
+        "lng": 115.873692,
+        "lat": 33.133121,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "朱威",
+        "farmer": "胡芝侠",
+        "stock": 2700,
+        "lng": 115.481266,
+        "lat": 33.216546,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "颍上支部",
+        "technician": "游艳磊",
+        "farmer": "王要地",
+        "stock": 2550,
+        "lng": 116.092065,
+        "lat": 32.777871,
+        "level": "C"
+    },
+    {
+        "serviceCenter": "颍上支部",
+        "technician": "游艳磊",
+        "farmer": "耿纪刚",
+        "stock": 2880,
+        "lng": 116.192028,
+        "lat": 32.524268,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "颍上支部",
+        "technician": "张亮亮",
+        "farmer": "吴伶俐",
+        "stock": 6000,
+        "lng": 116.002165,
+        "lat": 32.707278,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "颍上支部",
+        "technician": "陈四宝",
+        "farmer": "王善清",
+        "stock": 2400,
+        "lng": 115.897409,
+        "lat": 32.675477,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "周尚炜",
+        "farmer": "吴方奇",
+        "stock": 4800,
+        "lng": 116.695678,
+        "lat": 31.563682,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "周尚炜",
+        "farmer": "江海清",
+        "stock": 1200,
+        "lng": 116.729739,
+        "lat": 31.586298,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "周尚炜",
+        "farmer": "吴本道",
+        "stock": 1350,
+        "lng": 116.885722,
+        "lat": 31.500403,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "彭刚",
+        "stock": 1100,
+        "lng": 116.8879,
+        "lat": 31.508176,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "赵德年",
+        "stock": 2380,
+        "lng": 116.986885,
+        "lat": 31.40742,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "赵学治",
+        "stock": 2200,
+        "lng": 116.986783,
+        "lat": 31.40759,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "周燕然",
+        "stock": 2400,
+        "lng": 117.122461,
+        "lat": 31.439414,
+        "level": "C"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "周自然",
+        "stock": 1072,
+        "lng": 117.115937,
+        "lat": 31.433366,
+        "level": "C"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "许克宏",
+        "stock": 1850,
+        "lng": 116.684081,
+        "lat": 31.866619,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "周良照",
+        "stock": 1300,
+        "lng": 117.117835,
+        "lat": 31.432076,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "郑本彬",
+        "farmer": "陈文辉",
+        "stock": 3500,
+        "lng": 116.354961,
+        "lat": 31.824805,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "郑本彬",
+        "farmer": "张杰",
+        "stock": 2100,
+        "lng": 116.80798,
+        "lat": 31.961851,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "郑本彬",
+        "farmer": "刘全三",
+        "stock": 1200,
+        "lng": 116.815703,
+        "lat": 31.944345,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "姚海丰",
+        "farmer": "徐思玲",
+        "stock": 1500,
+        "lng": 116.653431,
+        "lat": 31.691875,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "姚海丰",
+        "farmer": "沈先虎",
+        "stock": 5500,
+        "lng": 116.458072,
+        "lat": 31.901092,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "李海洋",
+        "farmer": "潘正进",
+        "stock": 2800,
+        "lng": 116.477332,
+        "lat": 31.88895,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "刘强",
+        "farmer": "赵亮",
+        "stock": 3500,
+        "lng": 116.441498,
+        "lat": 32.104387,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安北支部",
+        "technician": "刘强",
+        "farmer": "江劲松",
+        "stock": 2400,
+        "lng": 116.626621,
+        "lat": 31.747057,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "李智博",
+        "farmer": "李灿",
+        "stock": 4000,
+        "lng": 116.345538,
+        "lat": 33.204989,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "李智博",
+        "farmer": "江青梅",
+        "stock": 2100,
+        "lng": 116.150119,
+        "lat": 33.341555,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "李智博",
+        "farmer": "赵虎",
+        "stock": 1105,
+        "lng": 115.983957,
+        "lat": 33.314771,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "彭汉文",
+        "farmer": "蔡瑞",
+        "stock": 1300,
+        "lng": 116.395313,
+        "lat": 33.276788,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "彭汉文",
+        "farmer": "张金磊",
+        "stock": 2139,
+        "lng": 116.068996,
+        "lat": 33.085416,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "彭汉文",
+        "farmer": "潘怀涛",
+        "stock": 1040,
+        "lng": 115.98393,
+        "lat": 33.314761,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "彭汉文",
+        "farmer": "韩同银",
+        "stock": 1200,
+        "lng": 116.395312,
+        "lat": 33.276789,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "彭汉文",
+        "farmer": "赵云",
+        "stock": 2210,
+        "lng": 115.98383,
+        "lat": 33.314673,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "陆矿矿",
+        "stock": 1900,
+        "lng": 116.230857,
+        "lat": 33.3123,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "张明月",
+        "stock": 3300,
+        "lng": 116.207456,
+        "lat": 33.323135,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "陈海燕",
+        "stock": 1500,
+        "lng": 116.248688,
+        "lat": 33.134622,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "李建发",
+        "stock": 832,
+        "lng": 116.240198,
+        "lat": 33.303094,
+        "level": "A"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "陈四宝",
+        "farmer": "李敏",
+        "stock": 1360,
+        "lng": 116.099063,
+        "lat": 33.29902,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "陈四宝",
+        "farmer": "李保安",
+        "stock": 1500,
+        "lng": 116.111072,
+        "lat": 33.256099,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "张焘",
+        "farmer": "张永强",
+        "stock": 2200,
+        "lng": 116.195685,
+        "lat": 33.322265,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "张焘",
+        "farmer": "张同悦",
+        "stock": 2200,
+        "lng": 116.195688,
+        "lat": 33.322068,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "张焘",
+        "farmer": "张凯",
+        "stock": 2000,
+        "lng": 116.195581,
+        "lat": 33.322162,
+        "level": "C"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "陈四宝",
+        "farmer": "路梅",
+        "stock": 1360,
+        "lng": 116.099163,
+        "lat": 33.29802,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "陈四宝",
+        "farmer": "李位",
+        "stock": 1360,
+        "lng": 116.099263,
+        "lat": 33.29702,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "郭山",
+        "stock": 1500,
+        "lng": 116.136701,
+        "lat": 33.188489,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "陆亚南",
+        "stock": 1255,
+        "lng": 116.265422,
+        "lat": 33.28526,
+        "level": "B"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "姚海丰",
+        "farmer": "祝应东",
+        "stock": 1600,
+        "lng": 116.81,
+        "lat": 31.96,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "刘强",
+        "farmer": "黄永松",
+        "stock": 3400,
+        "lng": 116.95,
+        "lat": 31.6,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "吴文静",
+        "farmer": "卢琳",
+        "stock": 3900,
+        "lng": 117.29,
+        "lat": 31.27,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "李化民",
+        "farmer": "朱朝武",
+        "stock": 750,
+        "lng": 116.63,
+        "lat": 31.7,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "李化民",
+        "farmer": "王文富",
+        "stock": 800,
+        "lng": 116.63,
+        "lat": 31.7,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "李化民",
+        "farmer": "许修芳",
+        "stock": 3000,
+        "lng": 116.36,
+        "lat": 31.58,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "赵永强",
+        "farmer": "焦亮亮",
+        "stock": 1600,
+        "lng": 115.49,
+        "lat": 33.22,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "赵永强",
+        "farmer": "孙凯悬",
+        "stock": 2000,
+        "lng": 116.46,
+        "lat": 33.24,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "姚海丰",
+        "farmer": "刘家翠",
+        "stock": 1400,
+        "lng": 116.77,
+        "lat": 31.79,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "郑本彬",
+        "farmer": "张传勇",
+        "stock": 4900,
+        "lng": 116.61,
+        "lat": 31.7,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "刘强",
+        "farmer": "蒯桂贤",
+        "stock": 4500,
+        "lng": 116.62,
+        "lat": 32.05,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "侯玉壮",
+        "farmer": "郭丽芳",
+        "stock": 3600,
+        "lng": 115.53,
+        "lat": 33.41,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "梅拥拥",
+        "farmer": "曹先东",
+        "stock": 1800,
+        "lng": 116.93,
+        "lat": 31.52,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "陈四宝",
+        "farmer": "董斌",
+        "stock": 2300,
+        "lng": 117.01,
+        "lat": 31.57,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "洪德舟",
+        "farmer": "段启银",
+        "stock": 780,
+        "lng": 116.87,
+        "lat": 31.48,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "洪德舟",
+        "farmer": "解胜",
+        "stock": 2500,
+        "lng": 116.93,
+        "lat": 31.52,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "周尚炜",
+        "farmer": "朱文明",
+        "stock": 800,
+        "lng": 116.86,
+        "lat": 31.21,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "利辛支部",
+        "technician": "宋雷",
+        "farmer": "蔡峥峥",
+        "stock": 1200,
+        "lng": 113.64,
+        "lat": 33.46,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "姚海丰",
+        "farmer": "陶海霞",
+        "stock": 3500,
+        "lng": 116.81,
+        "lat": 31.94,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "刘强",
+        "farmer": "刘道付",
+        "stock": 1800,
+        "lng": 116.8,
+        "lat": 31.97,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "周尚炜",
+        "farmer": "解海峰",
+        "stock": 950,
+        "lng": 116.89,
+        "lat": 31.51,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "刘强",
+        "farmer": "姚传红",
+        "stock": 1950,
+        "lng": 116.8,
+        "lat": 31.97,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "李化民",
+        "farmer": "陈金保",
+        "stock": 1200,
+        "lng": 116.74,
+        "lat": 31.67,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "郑本彬",
+        "farmer": "王新亮",
+        "stock": 3000,
+        "lng": 116.4,
+        "lat": 31.81,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "洪德舟",
+        "farmer": "张能平",
+        "stock": 2300,
+        "lng": 116.76,
+        "lat": 31.54,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "阜阳支部",
+        "technician": "朱威",
+        "farmer": "陈前进",
+        "stock": 1800,
+        "lng": 115.5,
+        "lat": 33.55,
+        "level": "D"
+    },
+    {
+        "serviceCenter": "六安南支部",
+        "technician": "张海涛",
+        "farmer": "王新亮",
+        "stock": 3000,
+        "lng": 116.4,
+        "lat": 31.81,
+        "level": "D"
+    }
+]
+    ;
+
+ var infoWindow = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -25) });
+
+    farmersData.forEach(function(farmer) {
+        var center = serviceCenters[farmer.serviceCenter];
+        var color = colors[farmer.serviceCenter] || 'gray';
+        if (!center) return;
+
+        var distance = AMap.GeometryUtil.distance(
+            [farmer.lng, farmer.lat],
+            [center.lng, center.lat]
+        );
+        distance = (distance / 1000).toFixed(2);
+
+        const level = farmer.level;
+        const isEmpty = farmer.stock === 0;
+        let shapeHTML = '';
+
+        if (isEmpty) {
+            shapeHTML = `
+                <div style="
+                    width:12px;
+                    height:12px;
+                    border:2px solid ${color};
+                    border-radius:50%;
+                    background:transparent;
+                    margin:0 auto;"></div>`;
+        } else {
+            if (level === 'A') {
+                shapeHTML = `
+                    <div style="
+                        width:12px;
+                        height:12px;
+                        background:${color};
+                        border-radius:50%;
+                        border:2px solid white;
+                        margin:0 auto;"></div>`;
+            } else if (level === 'B') {
+                shapeHTML = `
+                    <div style="
+                        width:12px;
+                        height:12px;
+                        background:${color};
+                        border:2px solid white;
+                        margin:0 auto;"></div>`;
+            } else if (level === 'C') {
+                shapeHTML = `
+                    <div style="
+                        width: 0;
+                        height: 0;
+                        border-left: 6px solid transparent;
+                        border-right: 6px solid transparent;
+                        border-bottom: 12px solid ${color};
+                        margin:0 auto;"></div>`;
+            } else if (level === 'D') {
+                shapeHTML = `
+                    <div style="
+                        width:12px;
+                        height:12px;
+                        border:2px dashed orange;
+                        border-radius:50%;
+                        background:#fef3cd;
+                        margin:0 auto;"></div>`;
+            }
+        }
+
+        const markerContent = `
+            <div style="text-align:center;">
+                ${shapeHTML}
+                <div style="
+                    color: ${color};
+                    font-size: 12px;
+                    margin-top: 2px;
+                    border: 1px solid #999;
+                    padding: 2px 5px;
+                    border-radius: 4px;
+                    background: transparent;
+                    writing-mode: horizontal-tb;
+                    white-space: nowrap;">
+                    ${farmer.farmer}
+                </div>
+            </div>`;
+
+        var marker = new AMap.Marker({
+            position: [farmer.lng, farmer.lat],
+            map: map,
+            content: markerContent,
+            offset: new AMap.Pixel(-6, -20)
+        });
+
+        var content = `
+            <div class="info-window">
+                <b>养户名：</b>${farmer.farmer}<br/>
+                <b>技术员：</b>${farmer.technician}<br/>
+                <b>所属服务部：</b>${farmer.serviceCenter}<br/>
+                <b>存栏：</b>${farmer.stock}<br/>
+                <b>距离服务部：</b>${distance} 公里
+            </div>
+        `;
+
+        marker.on('click', function() {
+            infoWindow.setContent(content);
+            infoWindow.open(map, [farmer.lng, farmer.lat]);
+        });
+
+        new AMap.Polyline({
+            path: [
+                [farmer.lng, farmer.lat],
+                [center.lng, center.lat]
+            ],
+            strokeColor: color,
+            strokeOpacity: 0.6,
+            strokeWeight: 1,
+            strokeStyle: 'dashed',
+            map: map
+        });
+    });
+</script>
+
+</body>
+</html>
